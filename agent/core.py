@@ -82,7 +82,7 @@ class Step:
     thought: str
     action: str
     target: str
-    outcome: str        # ok | blocked:<rule> | error | verified | rejected
+    outcome: str        # ok | blocked:<rule> | stale | error | verified | rejected
     detail: str = ""
     seconds: float = 0.0
 
@@ -176,6 +176,12 @@ class Agent:
             verdict = guard.check(n, action, obs)
             if not verdict.allowed:
                 step.outcome, step.detail = f"blocked:{verdict.rule}", verdict.reason
+                self._record(result, step, t0)
+                continue
+            target = obs.element(action.get("element"))
+            if target is not None and not self.browser.same_element(target):
+                # the page changed after it was read: the guard approved a different element
+                step.outcome, step.detail = "stale", "The page changed since it was read. Nothing was done; look again."
                 self._record(result, step, t0)
                 continue
             try:

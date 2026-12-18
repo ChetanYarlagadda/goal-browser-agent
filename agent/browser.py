@@ -38,6 +38,15 @@ TAG_JS = """
 }
 """
 
+SAME_JS = """
+(id) => {
+  const el = document.querySelector(`[data-aid="${id}"]`);
+  if (!el) return null;
+  const tag = el.tagName.toLowerCase();
+  return {tag, href: tag === 'a' ? el.href : '',
+          text: (el.innerText || el.getAttribute('aria-label') || '').trim().replace(/\\s+/g, ' ').slice(0, 80)};
+}
+"""
 
 @dataclass
 class Element:
@@ -147,7 +156,16 @@ class Browser:
         self.page.go_back()
 
     def settle(self) -> None:
+        """Wait until the page has finished reacting to the last action (network, then rendering)."""
         try:
             self.page.wait_for_load_state("networkidle", timeout=3000)
+            # client-side routes render after the click returns: let two frames pass
+            self.page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            self.page.wait_for_timeout(100)
         except PlaywrightError:
             pass
+
+    def same_element(self, e: Element) -> bool:
+        """Is the element now carrying this number still the one that was observed (and guard-checked)?"""
+        now = self.page.evaluate(SAME_JS, e.id)
+        return now is not None and (now["tag"], now["text"], now["href"]) == (e.tag, e.text, e.href)
