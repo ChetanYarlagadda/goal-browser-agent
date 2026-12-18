@@ -2,7 +2,7 @@
 
 <img src="docs/banner.png" alt="A browser agent that stays on its goal. Every action is checked before it runs. Every 'I'm done' is checked before it counts." width="100%">
 
-<br><br>
+<br>
 
 [![CI](https://github.com/ChetanYarlagadda/goal-browser-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/ChetanYarlagadda/goal-browser-agent/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.13-1b1b1f?style=flat-square&logo=python&logoColor=white)
